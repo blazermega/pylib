@@ -176,9 +176,24 @@ pub mod np {
 
         }
 
-        fn matmul_o(&self,other: &Np)  {
-            
+        fn matmul_o(&self,other: &Np) -> Vec<i32> {
+            let m = self.shape[0];   // rows of A
+            let n = self.shape[1];   // cols of A (= rows of B)
+            let p = other.shape[1];  // cols of B
 
+            assert_eq!(n, other.shape[0], "inner dimensions must match");
+
+            let mut ans = Vec::with_capacity(m * p);   // result is m x p
+            for i in 0..m {
+                for j in 0..p {
+                    let mut sum = 0;
+                    for k in 0..n {
+                        sum += self.arr[i * n + k] * other.arr[k * p + j];
+                    }
+                    ans.push(sum);
+                }
+            }
+            ans
         }
 
     }
