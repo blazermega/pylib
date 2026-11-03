@@ -1,16 +1,13 @@
 use pyo3::pymodule;
-
-use pyo3::prelude::*;
-
 #[pymodule]
 pub mod np {
     use pyo3::prelude::*;
     use pyo3::exceptions::PyTypeError;
-    use pyo3::{pyclass, BoundObject, IntoPyObjectExt};
+    use pyo3::{pyclass, IntoPyObjectExt};
 
     use pyo3::types::PyList;
 
-    #[pyclass(skip_from_py_object)]
+    #[pyclass]
     #[derive(Clone, Eq, PartialEq)]
     pub struct Np {
         arr: Vec<i32>,
