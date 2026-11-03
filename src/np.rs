@@ -83,10 +83,14 @@ pub mod np {
                 return self.matmul_o(other).into_py_any(py);
             }
             Err(PyErr::new::<PyTypeError, _>("matrix multiplication failed"))
+        }
 
-
-
-
+        pub fn reshape(&mut self, new_shape:Vec<usize>) -> PyResult<()> {
+            if new_shape.iter().product::<usize>() != self.shape.iter().product::<usize>() {
+                return Err(PyErr::new::<PyTypeError, _>("reshape failed due to incompatible shapes"));
+            }
+            self.shape = new_shape;
+            Ok(())
 
         }
     }
