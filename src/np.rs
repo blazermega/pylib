@@ -8,6 +8,7 @@ pub mod np {
     use pyo3::types::PyList;
 
     #[pyclass]
+
     #[derive(Clone, Eq, PartialEq)]
     pub struct Np {
         arr: Vec<i32>,
