@@ -8,18 +8,18 @@ pub mod pylib {
     use pyo3::types::PyList;
 
     #[pyclass]
-
     #[derive(Clone, Eq, PartialEq)]
     pub struct Np {
-        arr: Vec<i32>,
+        arr: Vec<i32>,//actual data
         #[pyo3(get)]
-        nd: usize,
+        nd: usize,//no if dimension ie  it is 1d,2d,3d etc
         #[pyo3(get)]
-        shape: Vec<usize>
+        shape: Vec<usize>//the shape of the matrix ie 2x2 2x1 etc
     }
     #[pymethods]
     impl Np {
         #[new]
+        /// creating a new obj
         pub fn new(array: &Bound<'_, PyList>) -> PyResult<Self> {
             if array.len() == 0 {
                 return Err(PyErr::new::<PyTypeError, _>("Array must have at least one element"));
@@ -33,7 +33,7 @@ pub mod pylib {
                 shape
             })
         }
-        pub fn __str__(&self) -> String {
+        pub fn __str__(&self) -> String { // to string func
             // NumPy pads every element to the width of the longest one
             let w = self.arr.iter().map(|v| v.to_string().len()).max().unwrap_or(1);
             self.fmt(0, 0, w)
@@ -41,8 +41,8 @@ pub mod pylib {
 
         pub fn __repr__(&self) -> String {
             self.__str__()
-        }
-        pub fn __add__(&self, other: &Np) -> PyResult<Self> {
+        } // used in print
+        pub fn __add__(&self, other: &Np) -> PyResult<Self> {//  adds 2 mats
             if self.shape != other.shape {
                 return Err(PyErr::new::<PyTypeError, _>("mismatched shape"));
             }
@@ -56,6 +56,7 @@ pub mod pylib {
                 shape: self.shape.clone()
             })
         }
+        /// multiplies 2 mats always gives a matrix
         pub fn __mul__(&self, other: &Np) -> PyResult<Self> {
             if self.shape != other.shape {
                 return Err(PyErr::new::<PyTypeError, _>("mismatched shape"));
@@ -71,15 +72,16 @@ pub mod pylib {
             })
         }
         /// currently only for 1d or 2d arrays
+        ///  vector multiplies 2 mats and give a scalar if both are singular or matrix otherwise
         pub fn __matmul__(&self, other: &Np, py:Python<'_>) -> PyResult<Py<PyAny>> {
             if self.nd > 2 || other.nd > 2 {
                 return Err(PyErr::new::<PyTypeError, _>("Too many dimensions"));
             }
 
-            if self.nd == 1 && other.nd == 1 {
+            if self.nd== 1&& 1 == other.nd && self.shape[0] == other.shape[0] {
                 return self.matmul_1x1(other).into_py_any(py);
             }
-            if self.shape[0] == other.shape[1]{
+            if self.shape[1] == other.shape[0]{
                 return self.matmul_o(other).into_py_any(py);
             }
             Err(PyErr::new::<PyTypeError, _>("matrix multiplication failed"))
@@ -90,6 +92,7 @@ pub mod pylib {
                 return Err(PyErr::new::<PyTypeError, _>("reshape failed due to incompatible shapes"));
             }
             self.shape = new_shape;
+            self.nd = self.shape.len();
             Ok(())
 
         }
@@ -123,7 +126,8 @@ pub mod pylib {
             nd
         }
 
-
+        /// Recursively walks a nested Python list, appending each integer to `out`
+        /// in row-major order. Errors if an element can't be converted to `i32`.
         fn flatten_into(obj: &Bound<'_, PyAny>, out: &mut Vec<i32>) -> PyResult<()> {
             match obj.cast::<PyList>() {          // `downcast` on PyO3 < 0.27
                 Ok(list) => {
@@ -138,7 +142,8 @@ pub mod pylib {
                 }
             }
         }
-
+        /// Flattens a nested Python list into a new `Vec<i32>` using `flatten_into`.
+        /// Note: does not check for ragged (uneven) lists.
         fn flatten(list: &Bound<'_, PyList>) -> PyResult<Vec<i32>> {
             let mut out = Vec::new();
             Self::flatten_into(list.as_any(), &mut out)?;
@@ -181,7 +186,7 @@ pub mod pylib {
 
         }
 
-        fn matmul_o(&self,other: &Np) -> Vec<i32> {
+        fn matmul_o(&self,other: &Np) -> Self {
             let m = self.shape[0];   // rows of A
             let n = self.shape[1];   // cols of A (= rows of B)
             let p = other.shape[1];  // cols of B
@@ -198,7 +203,11 @@ pub mod pylib {
                     ans.push(sum);
                 }
             }
-            ans
+            Np {
+                arr:ans,
+                shape:vec!{m,p},
+                nd:2
+            }
         }
 
     }

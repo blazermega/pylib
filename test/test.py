@@ -74,11 +74,9 @@ def test_matmul_2d():
 
 def test_matmul_incompatible():
     A = make_np([[1, 2], [3, 4]])
-    B = make_np([[5, 6, 7], [8, 9, 10]])  # 2x3, compatible actually
-    # Let's make incompatible: 2x2 times 3x2
-    C = make_np([[1, 2], [3, 4], [5, 6]])
+    B = make_np([[1, 2], [3, 4], [5, 6]])
     with pytest.raises(RuntimeError) as excinfo:
-        _ = A @ C
+        _ = A @ B
     assert "inner dimensions" in str(excinfo.value)
 
 # Reshape success
