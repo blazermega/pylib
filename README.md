@@ -1,4 +1,5 @@
-# pylib
+![CI](https://github.com/blazermega/pylib/actions/workflows/ci.yml/badge.svg)
+
 
 A small NumPy-style array library for Python, written in Rust with [PyO3](https://pyo3.rs).
 
@@ -18,7 +19,20 @@ The goal isn't to replace NumPy. It's to understand how array libraries work und
 
 More is on the way (see the roadmap below).
 
+## Installation
+
+You can install `pylib` in editable mode for development, or as a wheel for production use.
+
+```bash
+# From the repository root
+pip install maturin
+maturin develop  # editable, re-compiles on change
+# or
+pip install .    # builds a wheel and installs it
+```
+
 ## Usage
+
 
 ```python
 from pylib import np
@@ -65,7 +79,8 @@ pytest test.py
 - [ ] Better error handling
 - [ ] Documentation and benchmarks
 
-## Contributing
 
-This is mainly a personal learning project, but issues, ideas, and suggestions are welcome. Just keep in mind that things may change quickly.
+
+
+
 
